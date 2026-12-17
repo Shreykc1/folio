@@ -7,6 +7,63 @@ import { motionState, prefersReducedMotion } from '@/lib/motion'
 
 gsap.registerPlugin(ScrollTrigger)
 
+export type WorkGLTheme = 'emerald' | 'cobalt' | 'obsidian' | 'lavender'
+
+export const WORK_GL_THEMES: Record<
+  WorkGLTheme,
+  {
+    label: string
+    isDark: boolean
+    fallbackBg: string
+    c1: [number, number, number]
+    c2: [number, number, number]
+    c3: [number, number, number]
+    c4: [number, number, number]
+    vig: [number, number, number]
+  }
+> = {
+  emerald: {
+    label: 'Vibrant Emerald',
+    isDark: false,
+    fallbackBg: 'bg-emerald',
+    c1: [0.0, 0.42, 0.271],
+    c2: [0.0, 0.624, 0.404],
+    c3: [0.063, 0.769, 0.51],
+    c4: [0.482, 0.949, 0.761],
+    vig: [0.0, 0.322, 0.208],
+  },
+  cobalt: {
+    label: 'Cobalt Depth',
+    isDark: true,
+    fallbackBg: 'bg-[#031842]',
+    c1: [0.012, 0.094, 0.259],
+    c2: [0.004, 0.231, 0.588],
+    c3: [0.004, 0.369, 0.878],
+    c4: [0.369, 0.651, 1.0],
+    vig: [0.008, 0.063, 0.18],
+  },
+  obsidian: {
+    label: 'Obsidian Slate',
+    isDark: true,
+    fallbackBg: 'bg-[#08090C]',
+    c1: [0.031, 0.035, 0.047],
+    c2: [0.078, 0.094, 0.133],
+    c3: [0.137, 0.173, 0.247],
+    c4: [0.231, 0.357, 0.42],
+    vig: [0.02, 0.024, 0.031],
+  },
+  lavender: {
+    label: 'Velvet Lavender',
+    isDark: true,
+    fallbackBg: 'bg-[#1B0E33]',
+    c1: [0.106, 0.055, 0.2],
+    c2: [0.263, 0.137, 0.478],
+    c3: [0.478, 0.322, 0.78],
+    c4: [0.8, 0.686, 0.929],
+    vig: [0.071, 0.035, 0.137],
+  },
+}
+
 const VERT = `
 attribute vec2 aPos;
 void main() {
@@ -22,6 +79,11 @@ uniform vec2 uRes;
 uniform vec2 uMouse;
 uniform float uScroll;
 uniform float uVel;
+uniform vec3 uC1;
+uniform vec3 uC2;
+uniform vec3 uC3;
+uniform vec3 uC4;
+uniform vec3 uVig;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -78,25 +140,18 @@ void main() {
   );
   float f = fbm(p * 1.55 + 1.85 * r);
 
-  // Palette: emerald (#009F67) -> deep emerald -> cobalt (#0154CC) -> lavender (#CCAFED)
-  vec3 emerald = vec3(0.0, 0.66, 0.43);
-  vec3 deepEmerald = vec3(0.0, 0.32, 0.21);
-  vec3 mintGlow = vec3(0.18, 0.85, 0.58);
-  vec3 cobalt = vec3(0.004, 0.329, 0.8);
-  vec3 lavender = vec3(0.8, 0.686, 0.929);
+  // Theme-driven fluid palette
+  vec3 col = mix(uC1, uC2, smoothstep(0.18, 0.68, f));
 
-  vec3 col = mix(deepEmerald, emerald, smoothstep(0.22, 0.72, f));
-  col = mix(col, mintGlow, smoothstep(0.65, 0.92, f) * 0.45);
+  float waveA = smoothstep(0.32, 0.8, q.x * 0.6 + r.y * 0.55);
+  col = mix(col, uC3, waveA * 0.78);
 
-  float cobaltBlob = smoothstep(0.35, 0.78, q.x * 0.65 + r.y * 0.55);
-  col = mix(col, cobalt, cobaltBlob * 0.55);
-
-  float lavBlob = smoothstep(0.42, 0.84, r.x * 0.65 + (1.0 - f) * 0.45);
-  col = mix(col, lavender, lavBlob * 0.58);
+  float waveB = smoothstep(0.45, 0.88, r.x * 0.65 + (1.0 - f) * 0.45);
+  col = mix(col, uC4, waveB * 0.58);
 
   // Subtle vignette keeping bright readable center
   float vig = smoothstep(1.35, 0.2, length((uv - 0.5) * vec2(aspect * 0.85, 1.0)));
-  col = mix(deepEmerald * 0.85, col, 0.76 + 0.24 * vig);
+  col = mix(uVig, col, 0.72 + 0.28 * vig);
 
   // Fine organic film grain
   float grain = (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.06;
@@ -122,9 +177,17 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return s
 }
 
-export function WorkGL({ trigger }: { trigger: React.RefObject<HTMLElement | null> }) {
+export function WorkGL({
+  trigger,
+  theme = 'emerald',
+}: {
+  trigger: React.RefObject<HTMLElement | null>
+  theme?: WorkGLTheme
+}) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const themeRef = useRef<WorkGLTheme>(theme)
+  themeRef.current = theme
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -180,6 +243,24 @@ export function WorkGL({ trigger }: { trigger: React.RefObject<HTMLElement | nul
     const uMouse = gl.getUniformLocation(prog, 'uMouse')
     const uScroll = gl.getUniformLocation(prog, 'uScroll')
     const uVel = gl.getUniformLocation(prog, 'uVel')
+    const uC1 = gl.getUniformLocation(prog, 'uC1')
+    const uC2 = gl.getUniformLocation(prog, 'uC2')
+    const uC3 = gl.getUniformLocation(prog, 'uC3')
+    const uC4 = gl.getUniformLocation(prog, 'uC4')
+    const uVig = gl.getUniformLocation(prog, 'uVig')
+
+    const initPalette = WORK_GL_THEMES[themeRef.current]
+    const curC1 = [...initPalette.c1]
+    const curC2 = [...initPalette.c2]
+    const curC3 = [...initPalette.c3]
+    const curC4 = [...initPalette.c4]
+    const curVig = [...initPalette.vig]
+
+    const lerpVec3 = (cur: number[], target: readonly [number, number, number], k: number) => {
+      cur[0] += (target[0] - cur[0]) * k
+      cur[1] += (target[1] - cur[1]) * k
+      cur[2] += (target[2] - cur[2]) * k
+    }
 
     const resize = () => {
       const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.6
@@ -253,10 +334,22 @@ export function WorkGL({ trigger }: { trigger: React.RefObject<HTMLElement | nul
       smoothVel += (clampedVel - smoothVel) * 0.08
       const elapsed = (performance.now() - start) / 1000
 
+      const targetPalette = WORK_GL_THEMES[themeRef.current]
+      lerpVec3(curC1, targetPalette.c1, 0.08)
+      lerpVec3(curC2, targetPalette.c2, 0.08)
+      lerpVec3(curC3, targetPalette.c3, 0.08)
+      lerpVec3(curC4, targetPalette.c4, 0.08)
+      lerpVec3(curVig, targetPalette.vig, 0.08)
+
       gl.uniform1f(uTime, elapsed)
       gl.uniform2f(uMouse, mx, my)
       gl.uniform1f(uScroll, scrollP)
       gl.uniform1f(uVel, smoothVel)
+      gl.uniform3f(uC1, curC1[0], curC1[1], curC1[2])
+      gl.uniform3f(uC2, curC2[0], curC2[1], curC2[2])
+      gl.uniform3f(uC3, curC3[0], curC3[1], curC3[2])
+      gl.uniform3f(uC4, curC4[0], curC4[1], curC4[2])
+      gl.uniform3f(uVig, curVig[0], curVig[1], curVig[2])
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 

@@ -1,13 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { projects, type Media } from '@/lib/content'
 import { prefersReducedMotion } from '@/lib/motion'
 import { AutoVideo } from '@/components/auto-video'
-import { WorkGL } from '@/components/motion/work-gl'
+import { WorkGL, WORK_GL_THEMES, type WorkGLTheme } from '@/components/motion/work-gl'
+
+const THEME_KEYS: WorkGLTheme[] = ['emerald', 'cobalt', 'obsidian', 'lavender']
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -36,6 +38,8 @@ function TileMedia({ media, eager, hoverScale }: { media: Media; eager?: boolean
 
 export function WorkReel() {
   const sectionRef = useRef<HTMLElement>(null)
+  const [theme, setTheme] = useState<WorkGLTheme>('emerald')
+  const activeTheme = WORK_GL_THEMES[theme]
 
   useEffect(() => {
     const el = sectionRef.current
@@ -97,9 +101,9 @@ export function WorkReel() {
       ref={sectionRef}
       id="work"
       aria-labelledby="work-title"
-      className="relative overflow-clip bg-emerald text-ink"
+      className={`relative overflow-clip transition-colors duration-500 ${activeTheme.fallbackBg} ${activeTheme.isDark ? 'text-bone' : 'text-ink'}`}
     >
-      <WorkGL trigger={sectionRef} />
+      <WorkGL trigger={sectionRef} theme={theme} />
 
       <header className="relative z-10 px-gutter pb-8 pt-[clamp(5rem,10vw,8rem)]">
         <h2
@@ -163,7 +167,7 @@ export function WorkReel() {
                   {/* 3. Info tile */}
                   <div
                     data-work-tile
-                    className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-ink p-5 text-bone md:col-span-4 md:col-start-1 md:row-span-2 md:row-start-5"
+                    className={`relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-ink p-5 text-bone md:col-span-4 md:col-start-1 md:row-span-2 md:row-start-5 ${activeTheme.isDark ? 'ring-1 ring-bone/15' : ''}`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center rounded-2xl bg-emerald px-2.5 py-0.5 text-xs font-semibold tabular-nums text-ink">
@@ -222,7 +226,7 @@ export function WorkReel() {
                   {/* 5. Stat tile */}
                   <div
                     data-work-tile
-                    className={`relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl p-5 md:col-span-4 md:col-start-9 md:row-span-2 md:row-start-5 ${statStyle}`}
+                    className={`relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl p-5 md:col-span-4 md:col-start-9 md:row-span-2 md:row-start-5 ${statStyle} ${theme === 'cobalt' && statStyle.includes('bg-primary') ? 'ring-1 ring-bone/20' : ''}`}
                   >
                     <p className="display text-[clamp(3rem,6vw,6rem)] leading-[0.86] tracking-[-0.04em]">
                       {p.stat.value}
@@ -235,6 +239,31 @@ export function WorkReel() {
           )
         })}
         <div className="hidden md:block md:h-[50svh]" aria-hidden="true" />
+      </div>
+
+      {/* Live WebGL fluid palette switcher */}
+      <div className="pointer-events-none sticky bottom-4 z-30 flex justify-center px-4 pb-4">
+        <div
+          role="group"
+          aria-label="Switch Works background palette"
+          className="pointer-events-auto flex flex-wrap items-center justify-center gap-1 rounded-full bg-ink/85 p-1.5 text-bone shadow-lg backdrop-blur-md ring-1 ring-bone/15"
+        >
+          {THEME_KEYS.map((key) => {
+            const active = theme === key
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTheme(key)}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  active ? 'bg-bone text-ink' : 'text-bone/75 hover:text-bone'
+                }`}
+              >
+                {WORK_GL_THEMES[key].label}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       <div className="h-[10vh] md:hidden" aria-hidden="true" />
