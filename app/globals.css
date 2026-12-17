@@ -1,0 +1,223 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import 'lenis/dist/lenis.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-mori), system-ui, sans-serif;
+  --font-display: var(--font-newake), var(--font-mori), system-ui, sans-serif;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-ink: var(--ink);
+  --color-bone: var(--bone);
+  --color-ink-muted: var(--ink-muted);
+  --color-lavender: var(--lavender);
+  --color-emerald: var(--emerald);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0.05, 0.36, 1);
+}
+
+/*
+  Palette:
+  bone     #E6E6E1  (paper, cool)
+  ink      #0D0D0F  (type, dark scenes)
+  grey     #6E6E69  (meta on bone)
+  grey-d   #8C8C86  (meta on ink)
+  cobalt   #0154CC  (primary — white text)
+  lavender #CCAFED  (secondary — black text)
+  emerald  #009F67  (tertiary — black text)
+*/
+:root {
+  color-scheme: light;
+  --bone: #e6e6e1;
+  --ink: #0d0d0f;
+  --ink-muted: #8c8c86;
+  --lavender: #ccafed;
+  --emerald: #009f67;
+  --background: var(--bone);
+  --foreground: var(--ink);
+  --card: var(--bone);
+  --card-foreground: var(--ink);
+  --popover: var(--bone);
+  --popover-foreground: var(--ink);
+  --primary: #0154cc;
+  --primary-foreground: #f7f7f5;
+  --secondary: var(--lavender);
+  --secondary-foreground: var(--ink);
+  --muted: #d9d9d3;
+  --muted-foreground: #6e6e69;
+  --accent: var(--emerald);
+  --accent-foreground: var(--ink);
+  --destructive: #c4251c;
+  --border: rgb(13 13 15 / 0.16);
+  --input: rgb(13 13 15 / 0.2);
+  --ring: #0154cc;
+  --radius: 1rem;
+
+  --dur-fast: 0.18s;
+  --dur-base: 0.4s;
+  --dur-slow: 0.9s;
+  --gutter: clamp(1rem, 2.2vw, 2rem);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--bone);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer utilities {
+  .display {
+    font-family: var(--font-display);
+    font-stretch: normal;
+    font-weight: 400;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+
+  .display-wide {
+    font-family: var(--font-display);
+    font-stretch: normal;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 0.96;
+  }
+
+  /* Apple-style caption: sentence case, optical tracking, no mono */
+  .meta {
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .px-gutter {
+    padding-inline: var(--gutter);
+  }
+
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.04em;
+    margin-block: -0.04em;
+  }
+}
+
+/* WebGL takes over image rendering; DOM images stay for layout, a11y and fallback */
+html.gl-ready [data-gl] img {
+  opacity: 0;
+}
+
+.marquee-track {
+  animation: marquee 32s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Bento tiles — rounded-3xl widgets with a cursor-tracked edge light */
+.tile {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  border-radius: 1rem;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(22rem circle at var(--mx) var(--my), rgb(255 255 255 / 0.75), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(28rem circle at var(--mx) var(--my), rgb(255 255 255 / 0.1), transparent 50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-bento]:hover .tile::after,
+.tile:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
