@@ -203,7 +203,7 @@ export function About() {
         <div className="grid gap-10 md:grid-cols-12">
           <p className="meta text-[11px] uppercase tracking-[0.16em] opacity-70 md:col-span-3">04 / About me</p>
           <h2 id="about-title" className="display-wide text-[clamp(2rem,4.8vw,5rem)] md:col-span-9">
-            <span className="line-mask"><span data-about-line className="block">Hello — I&apos;m Shrey.</span></span>
+            <span className="line-mask"><span data-about-line className="block">Hello - I&apos;m Shrey.</span></span>
             <span className="line-mask"><span data-about-line className="block">I make the web feel</span></span>
             <span className="line-mask"><span data-about-line className="block">like something you hold.</span></span>
           </h2>

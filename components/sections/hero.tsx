@@ -96,8 +96,8 @@ export function Hero() {
       const chars = el.querySelectorAll<HTMLElement>('[data-char]')
       const fades = el.querySelectorAll<HTMLElement>('[data-hero-fade]')
 
-      // If returning from a subpage after preloader already finished, show Hero immediately
-      if (!motionState.introDone) {
+      // If returning from a subpage or hash link after preloader already finished, show Hero immediately
+      if (!motionState.introDone && !window.location.hash) {
         gsap.set(sheet, { yPercent: 100 })
         gsap.set(wordmark, { autoAlpha: 0 })
         gsap.set(chars, { yPercent: 110 })
@@ -106,11 +106,11 @@ export function Hero() {
 
         off = onIntroDone(() => {
           const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' } })
-          tl.to(sheet, { yPercent: 0, duration: 1.0 })
-            .set(wordmark, { autoAlpha: 1 }, 0.96)
-            .to(chars, { yPercent: 0, duration: 1.15, ease: 'expo.out', stagger: { each: 0.025, from: 'start' } }, 0.35)
-            .to(cutout, { yPercent: 0, autoAlpha: 1, scale: 1, duration: 1.1, ease: 'expo.out' }, 0.5)
-            .to(fades, { autoAlpha: 1, y: 0, duration: 0.75, ease: 'expo.out', stagger: 0.05 }, 0.6)
+          tl.to(sheet, { yPercent: 0, duration: 0.9 })
+            .set(wordmark, { autoAlpha: 1 }, 0.85)
+            .to(chars, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: { each: 0.022, from: 'start' } }, 0.28)
+            .to(cutout, { yPercent: 0, autoAlpha: 1, scale: 1, duration: 1.0, ease: 'expo.out' }, 0.4)
+            .to(fades, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.045 }, 0.5)
         })
       }
 

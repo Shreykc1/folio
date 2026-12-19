@@ -8,7 +8,7 @@ import { prefersReducedMotion } from '@/lib/motion'
 gsap.registerPlugin(ScrollTrigger)
 
 const text =
-  'Websites are very similar to storytelling. They tell a story through images, colours and fonts — and it is my responsibility to craft the best story possible.'
+  'Websites are very similar to storytelling. They tell a story through images, colours and fonts  and it is my responsibility to craft the best story possible.'
 const highlight = new Set(['storytelling.', 'images,', 'colours', 'fonts'])
 
 export function Statement() {

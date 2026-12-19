@@ -5,8 +5,10 @@ import { gsap } from 'gsap'
 import { INTRO_EVENT, motionState, prefersReducedMotion } from '@/lib/motion'
 
 const LETTERS = 'SHREY CHANDPA'.split('')
+const WORDS = ['Design', 'Develop', 'Deliver'] as const
 
 function finish() {
+  if (motionState.introDone) return
   motionState.introDone = true
   window.dispatchEvent(new Event(INTRO_EVENT))
 }
@@ -14,15 +16,20 @@ function finish() {
 export function Preloader() {
   const root = useRef<HTMLDivElement>(null)
   const wordmark = useRef<HTMLDivElement>(null)
-  const count = useRef<HTMLSpanElement>(null)
+  const countRef = useRef<HTMLSpanElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const wordRef = useRef<HTMLSpanElement>(null)
   const [gone, setGone] = useState(false)
 
   useEffect(() => {
     const el = root.current
     const wm = wordmark.current
-    if (!el || !wm) return
+    const countEl = countRef.current
+    const barEl = barRef.current
+    const wordEl = wordRef.current
+    if (!el || !wm || !countEl || !barEl || !wordEl) return
 
-    if (prefersReducedMotion() || window.location.hash) {
+    if (motionState.introDone || prefersReducedMotion() || window.location.hash) {
       setGone(true)
       finish()
       return
@@ -31,83 +38,125 @@ export function Preloader() {
     motionState.lenis?.stop()
     window.scrollTo(0, 0)
 
-    const counter = { v: 0 }
-    const ctx = gsap.context(() => {
-      // Calculate exact vertical offset from top-band resting position to viewport center
-      const rect = wm.getBoundingClientRect()
-      const centerOffset = Math.max(0, window.innerHeight / 2 - (rect.top + rect.height / 2))
+    let cancelled = false
+    let ctx: gsap.Context | null = null
+    let wordTimer: number | null = null
 
-      gsap.set(wm, { y: centerOffset })
+    const run = () => {
+      if (cancelled) return
 
-      // Position each rolling letter strip inside its 4-copy reel (each copy = 25% height)
-      const strips = gsap.utils.toArray<HTMLElement>('[data-pl-strip]')
-      strips.forEach((strip, i) => {
-        const startSlot = i % 2 === 0 ? -75 : -58
-        gsap.set(strip, { yPercent: startSlot })
-      })
+      ctx = gsap.context(() => {
+        // Measure exact offset from Hero's top-band resting position to viewport center
+        const rect = wm.getBoundingClientRect()
+        const centerOffset = Math.max(0, window.innerHeight / 2 - (rect.top + rect.height / 2))
+        gsap.set(wm, { y: centerOffset })
 
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setGone(true)
-          motionState.lenis?.start()
-        },
-      })
+        const wmLetters = gsap.utils.toArray<HTMLElement>('[data-pl-char]', wm)
+        gsap.set(wmLetters, { yPercent: 115 })
 
-      // 1. Top metadata fades in subtly
-      tl.fromTo(
-        '[data-pl-meta]',
-        { yPercent: 100, autoAlpha: 0 },
-        { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'expo.out', stagger: 0.04 },
-        0,
-      )
+        // Cycle discipline word cleanly during the count-up (MotionSites Technique #13)
+        let wordIdx = 0
+        const swapWord = (next: string) => {
+          gsap
+            .timeline()
+            .to(wordEl, { y: -14, autoAlpha: 0, duration: 0.18, ease: 'power2.in' })
+            .add(() => {
+              wordEl.textContent = next
+            })
+            .fromTo(wordEl, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.28, ease: 'expo.out' })
+        }
 
-      // 2. Counter runs 0% -> 100% while vertical letter reels lock into place left-to-right
-      tl.to(
-        counter,
-        {
-          v: 100,
-          duration: 1.0,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            if (count.current) count.current.textContent = `${Math.round(counter.v)}%`
+        wordTimer = window.setInterval(() => {
+          wordIdx += 1
+          if (wordIdx < WORDS.length) {
+            swapWord(WORDS[wordIdx])
+          } else if (wordTimer !== null) {
+            window.clearInterval(wordTimer)
+            wordTimer = null
+          }
+        }, 680)
+
+        const counter = { p: 0 }
+        const tl = gsap.timeline({
+          onComplete: () => {
+            if (wordTimer !== null) {
+              window.clearInterval(wordTimer)
+              wordTimer = null
+            }
+            setGone(true)
+            motionState.lenis?.start()
           },
-        },
-        0.04,
-      )
+        })
 
-      tl.to(
-        strips,
-        {
-          yPercent: 0,
-          duration: 0.92,
-          ease: 'expo.inOut',
-          stagger: { each: 0.032, from: 'start' },
-        },
-        0.06,
-      )
+        // 1. Subtle chrome entrance (eyebrow, cycling word, bottom-right 000 counter)
+        tl.fromTo(
+          '[data-pl-chrome]',
+          { y: 12, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.55, ease: 'expo.out', stagger: 0.05 },
+          0,
+        )
 
-      // 3. Hold briefly at 100%, then lift top meta out
-      tl.to(
-        '[data-pl-meta]',
-        { yPercent: -120, autoAlpha: 0, duration: 0.35, ease: 'expo.in', stagger: 0.025 },
-        '+=0.08',
-      )
+        // 2. Ease-out-cubic 000 -> 100 counter + hairline gradient progress bar (~2.1s)
+        tl.to(
+          counter,
+          {
+            p: 1,
+            duration: 2.05,
+            ease: 'power2.out',
+            onUpdate: () => {
+              const val = Math.round(counter.p * 100)
+              countEl.textContent = String(val).padStart(3, '0')
+              barEl.style.transform = `scaleX(${counter.p.toFixed(4)})`
+            },
+          },
+          0.05,
+        )
 
-      // 4. Fire introDone so Hero's white sheet rises synchronously as wordmark glides to top black band
-      tl.add(finish, '<+=0.08')
+        // 3. As count nears 100, clear the cycling word and pull up the exact SHREY CHANDPA wordmark
+        tl.to(
+          '[data-pl-word-wrap]',
+          { y: -18, autoAlpha: 0, duration: 0.3, ease: 'power2.in' },
+          1.82,
+        )
 
-      // 5. Glide SHREY CHANDPA cleanly from center to the exact top black band
-      tl.to(wm, { y: 0, duration: 0.85, ease: 'expo.inOut' }, '<')
+        tl.to(
+          wmLetters,
+          {
+            yPercent: 0,
+            duration: 0.65,
+            ease: 'expo.out',
+            stagger: { each: 0.022, from: 'start' },
+          },
+          1.9,
+        )
 
-      // 6. Reveal the rising white hero sheet beneath by lifting the lower black curtain
-      tl.to('[data-pl-curtain]', { yPercent: 100, duration: 0.85, ease: 'expo.inOut' }, '<')
+        // 4. Brief crisp hold at 100, then clear loader chrome (~2.5s total load)
+        tl.to(
+          '[data-pl-chrome]',
+          { y: -14, autoAlpha: 0, duration: 0.32, ease: 'power2.in', stagger: 0.02 },
+          2.42,
+        )
+        tl.to('[data-pl-bar-wrap]', { autoAlpha: 0, duration: 0.25, ease: 'none' }, 2.45)
 
-      // 7. Quick invisible dissolve once parked identically over Hero's top black band
-      tl.to(el, { autoAlpha: 0, duration: 0.14, ease: 'none' }, '>-0.03')
-    }, el)
+        // 5. Synchronized 0.9s expo.inOut handoff with Hero's rising white sheet
+        tl.add(finish, 2.52)
+        tl.to(wm, { y: 0, duration: 0.9, ease: 'expo.inOut' }, 2.52)
+        tl.to('[data-pl-curtain]', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, 2.52)
+
+        // 6. Dissolve invisibly only after Hero's real wordmark is already visible underneath (zero blink)
+        tl.to(el, { autoAlpha: 0, duration: 0.12, ease: 'none' }, 3.42)
+      }, el)
+    }
+
+    // Wait briefly for Newake & PP Mori so counter/wordmark never flash in a system fallback font
+    const fontGate = document.fonts ? document.fonts.ready : Promise.resolve()
+    const timeout = new Promise<void>((res) => window.setTimeout(res, 500))
+    Promise.race([fontGate, timeout]).then(run)
 
     return () => {
-      ctx.revert()
+      cancelled = true
+      if (wordTimer !== null) window.clearInterval(wordTimer)
+      ctx?.revert()
       motionState.lenis?.start()
     }
   }, [])
@@ -117,42 +166,47 @@ export function Preloader() {
   return (
     <div
       ref={root}
-      aria-hidden="true"
+      role="status"
+      aria-label="Loading portfolio"
       className="fixed inset-0 z-[100] overflow-hidden bg-transparent text-bone"
     >
-      {/* Full black backdrop that opens smoothly as the white hero sheet rises underneath */}
+      {/* Solid ink backdrop that sweeps cleanly upward as Hero rises beneath */}
       <div data-pl-curtain className="pointer-events-none absolute inset-0 bg-ink" />
 
-      {/* Top 3-column metadata row */}
-      <div className="relative z-10 grid grid-cols-3 items-start px-3 pt-4 text-xs font-medium leading-tight tracking-[-0.01em] md:px-5 md:pt-5 md:text-sm">
-        <div className="overflow-hidden">
-          <p data-pl-meta className="text-bone/90">
-            Creative Developer
-            <br />
-            <span className="text-bone/60">Design &amp; Engineering</span>
-          </p>
-        </div>
-        <div className="overflow-hidden text-center">
-          <p data-pl-meta className="text-bone/90">
-            Mumbai
-            <br />
-            <span className="text-bone/60">India</span>
-          </p>
-        </div>
-        <div className="overflow-hidden text-right">
-          <p data-pl-meta className="tabular-nums text-bone/90">
-            Loading
-            <br />
-            <span ref={count} className="text-bone/60">
-              0%
-            </span>
-          </p>
-        </div>
+      {/* Top-left editorial eyebrow */}
+      <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-center justify-between px-gutter pt-6 md:pt-8">
+        <span
+          data-pl-chrome
+          className="text-[11px] font-medium uppercase tracking-[0.24em] text-bone/55"
+        >
+          Shrey Chandpa · Portfolio
+        </span>
+        <span
+          data-pl-chrome
+          className="hidden text-[11px] font-medium uppercase tracking-[0.24em] text-bone/45 sm:inline"
+        >
+          Mumbai, IND
+        </span>
       </div>
 
-      {/* Giant architectural wordmark positioned identically to Hero's top black band */}
+      {/* Centered cycling discipline word (exits cleanly right before wordmark rises) */}
+      <div
+        data-pl-word-wrap
+        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+      >
+        <span
+          ref={wordRef}
+          data-pl-chrome
+          className="display-wide text-[clamp(1.75rem,4vw,3.5rem)] tracking-[-0.03em] text-bone/75 will-change-transform"
+        >
+          {WORDS[0]}
+        </span>
+      </div>
+
+      {/* Exact Hero-matched architectural wordmark that glides cleanly to y=0 */}
       <div
         ref={wordmark}
+        aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-3 md:px-4 md:pt-4"
       >
         <div className="display flex w-full select-none items-center justify-center text-[clamp(2.6rem,11.6vw,15rem)] leading-none tracking-[-0.04em] text-bone">
@@ -160,23 +214,43 @@ export function Preloader() {
             char === ' ' ? (
               <span key={i} className="inline-block w-[0.22em] shrink-0" />
             ) : (
-              <span key={i} className="relative inline-block h-[1em] overflow-hidden align-top">
-                <span data-pl-strip className="flex flex-col will-change-transform">
-                  <span className="block h-[1em] leading-none">{char}</span>
-                  <span className="block h-[1em] leading-none" aria-hidden="true">
-                    {char}
-                  </span>
-                  <span className="block h-[1em] leading-none" aria-hidden="true">
-                    {char}
-                  </span>
-                  <span className="block h-[1em] leading-none" aria-hidden="true">
-                    {char}
-                  </span>
+              <span key={i} className="inline-block overflow-hidden py-[0.04em] -my-[0.04em]">
+                <span data-pl-char className="inline-block leading-none will-change-transform">
+                  {char}
                 </span>
               </span>
             ),
           )}
         </div>
+      </div>
+
+      {/* Bottom-left caption + giant bottom-right 000 -> 100 tabular display counter */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-gutter pb-8 md:pb-10">
+        <span
+          data-pl-chrome
+          className="text-[11px] font-medium uppercase tracking-[0.22em] text-bone/45"
+        >
+          Design × Engineering
+        </span>
+        <span
+          ref={countRef}
+          data-pl-chrome
+          className="display text-[clamp(3.75rem,11vw,9.5rem)] leading-[0.82] tracking-[-0.04em] tabular-nums text-bone"
+        >
+          000
+        </span>
+      </div>
+
+      {/* Signature 3px hairline progress bar with cobalt -> emerald glow */}
+      <div
+        data-pl-bar-wrap
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-bone/10"
+      >
+        <div
+          ref={barRef}
+          style={{ transform: 'scaleX(0)' }}
+          className="h-full w-full origin-left bg-gradient-to-r from-primary to-emerald shadow-[0_0_12px_rgba(1,84,204,0.5)] will-change-transform"
+        />
       </div>
     </div>
   )
