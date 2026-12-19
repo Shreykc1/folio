@@ -91,6 +91,8 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    background: var(--ink);
+    overflow-x: clip;
     scrollbar-width: none;
   }
 
@@ -103,6 +105,7 @@
     font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
     line-height: 1.55;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   ::selection {
@@ -232,9 +235,104 @@ html.gl-ready [data-gl] img {
   opacity: 1;
 }
 
+/* Subtle tactile film grain overlay — kills flat digital banding across color chapters */
+.page-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  opacity: 0.36;
+  background-size: 200px 200px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+/* Liquid-glass hairline rim for floating UI over WebGL / rich color surfaces */
+.liquid-glass {
+  position: relative;
+  overflow: hidden;
+  background: rgba(13, 13, 15, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 10px 30px rgba(13, 13, 15, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(255, 255, 255, 0.08) 78%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Tactile studio text-roll CTA button with rotating arrow chip */
+.btn-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 9999px;
+  transition:
+    background-color 0.35s var(--ease-out-expo),
+    color 0.35s var(--ease-out-expo),
+    transform 0.25s var(--ease-out-expo);
+}
+.btn-roll:active {
+  transform: scale(0.97);
+}
+.btn-roll__label {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25em;
+  overflow: hidden;
+}
+.btn-roll__inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.btn-roll__inner > span {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25em;
+  white-space: nowrap;
+}
+.btn-roll:hover .btn-roll__inner,
+.btn-roll:focus-visible .btn-roll__inner {
+  transform: translateY(-50%);
+}
+.btn-roll__chip {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  flex: none;
+  transition: transform 0.48s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.btn-roll:hover .btn-roll__chip,
+.btn-roll:focus-visible .btn-roll__chip {
+  transform: rotate(-45deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
+  }
+
+  .btn-roll__inner,
+  .btn-roll__chip {
+    transition: none;
   }
 
   *,

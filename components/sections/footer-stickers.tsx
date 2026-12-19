@@ -286,14 +286,16 @@ export function FooterStickers() {
         const x = Math.max(half + pad, Math.min(w - half - pad, xBase + jitterX))
 
         const restY = Math.max(half + pad, h - half - bottomPad - row * (size * 0.72))
-        const startY = dropped && !reduced ? -size - (i % cols) * 45 - row * (size * 1.1) : restY
+        // Enter gracefully from the open mid-band below the CTA so stickers never rain over "Let's work together"
+        const dropBandY = Math.max(h * 0.44, h - bottomPad - size * 2.15)
+        const startY = dropped && !reduced ? Math.min(restY, dropBandY - row * (size * 0.35)) : restY
         const rot = (i % 2 === 0 ? 1 : -1) * (4 + ((i * 7) % 13))
 
         return {
           x,
           y: startY,
-          vx: dropped && !reduced ? (((i * 29) % 12) - 6) * 20 : 0,
-          vy: dropped && !reduced ? 90 + (i % 4) * 35 : 0,
+          vx: dropped && !reduced ? (((i * 29) % 12) - 6) * 26 : 0,
+          vy: dropped && !reduced ? -180 - (i % 4) * 55 : 0,
           rot,
           av: dropped && !reduced ? (i % 2 === 0 ? 1 : -1) * (25 + (i % 5) * 12) : 0,
           size,
@@ -312,10 +314,11 @@ export function FooterStickers() {
         const b = bodies[i]
         if (!el || !b) continue
         const isDragging = dragRef.current?.index === i
-        const scale = isDragging ? 1.09 : 1
+        const scale = !b.dropped ? 0.65 : isDragging ? 1.09 : 1
         el.style.width = `${b.size}px`
         el.style.height = `${b.size}px`
         el.style.zIndex = String(b.z)
+        el.style.opacity = b.dropped ? '1' : '0'
         el.style.transform = `translate3d(${b.x - b.size / 2}px, ${b.y - b.size / 2}px, 0) rotate(${b.rot}deg) scale(${scale})`
       }
     }
@@ -621,9 +624,9 @@ export function FooterStickers() {
         <div ref={ytHostRef} />
       </div>
 
-      {/* Minimal floating Now Playing pill (only shown when a track is active) */}
+      {/* Minimal floating Now Playing pill (sits in the open band below the CTA, clearing the fixed SiteHeader) */}
       {activeAlbum && (
-        <div className="pointer-events-auto absolute right-[var(--gutter)] top-6 z-30 flex max-w-[calc(100%-2*var(--gutter))] items-center gap-2.5 rounded-full bg-ink/[0.06] py-1 pl-1 pr-3 backdrop-blur-md">
+        <div className="pointer-events-auto absolute right-[var(--gutter)] top-20 z-30 flex max-w-[calc(100%-2*var(--gutter))] items-center gap-2.5 rounded-full bg-ink/[0.06] py-1 pl-1 pr-3 backdrop-blur-md md:top-[48%] md:-translate-y-1/2">
           <button
             type="button"
             onClick={() => void toggleAlbum(activeAlbum)}

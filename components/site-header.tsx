@@ -2,21 +2,26 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LocalTime } from './local-time'
 import { contact } from '@/lib/content'
 import { motionState } from '@/lib/motion'
 
 const nav = [
-  { label: 'Work', href: '/#work' },
-  { label: 'Services', href: '/#services' },
-  { label: 'About', href: '/#about' },
-  { label: 'Contact', href: '/#contact' },
-]
+  { id: 'work', label: 'Work', href: '/#work' },
+  { id: 'services', label: 'Services', href: '/#services' },
+  { id: 'about', label: 'About', href: '/#about' },
+  { id: 'contact', label: 'Contact', href: '/#contact' },
+] as const
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const [visible, setVisible] = useState(false)
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [pillRect, setPillRect] = useState<{ left: number; width: number } | null>(null)
+  const navListRef = useRef<HTMLUListElement>(null)
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
   const pathname = usePathname()
 
   useEffect(() => setOpen(false), [pathname])
@@ -24,6 +29,7 @@ export function SiteHeader() {
   useEffect(() => {
     if (pathname !== '/') {
       setVisible(true)
+      setActiveId('work')
       return
     }
     const check = () => {
@@ -37,6 +43,17 @@ export function SiteHeader() {
           })()
         : false
       setVisible(pastHero && !inWork)
+
+      const probe = window.innerHeight * 0.35
+      let current: string | null = null
+      for (let i = nav.length - 1; i >= 0; i--) {
+        const sec = document.getElementById(nav[i].id)
+        if (sec && sec.getBoundingClientRect().top <= probe) {
+          current = nav[i].id
+          break
+        }
+      }
+      setActiveId(current)
     }
     check()
     window.addEventListener('scroll', check, { passive: true })
@@ -46,6 +63,21 @@ export function SiteHeader() {
       window.removeEventListener('resize', check)
     }
   }, [pathname])
+
+  // Keep the sliding highlight pill aligned with the hovered or active link
+  useEffect(() => {
+    const targetId = hoveredId ?? activeId
+    if (!targetId) {
+      setPillRect(null)
+      return
+    }
+    const el = linkRefs.current[targetId]
+    const list = navListRef.current
+    if (!el || !list) return
+    const lr = list.getBoundingClientRect()
+    const er = el.getBoundingClientRect()
+    setPillRect({ left: er.left - lr.left, width: er.width })
+  }, [activeId, hoveredId, visible])
 
   useEffect(() => {
     if (open) motionState.lenis?.stop()
@@ -65,50 +97,87 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
+
+      {/* Floating liquid-glass pill nav — crisp legibility over bone, lavender, cobalt & white */}
       <header
         aria-hidden={!show}
-        className={`pointer-events-none fixed inset-x-0 top-0 z-50 px-gutter pt-5 text-bone mix-blend-difference transition-all duration-500 ease-out-expo ${show ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-4 opacity-0'
-          }`}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 px-gutter pt-4 transition-all duration-500 ease-out-expo ${
+          show ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-5 opacity-0'
+        }`}
       >
-        <div className="grid grid-cols-2 items-start gap-4 md:grid-cols-12">
-          <Link href="/" className="pointer-events-auto md:col-span-3" aria-label="Shrey Chandpa — home">
-            <span className="meta block font-medium">Shrey Chandpa</span>
-            <span className="meta block opacity-60">Designer & Developer</span>
-          </Link>
-          <div className="hidden md:col-span-3 md:block">
-            <span className="meta block opacity-60">Based in</span>
-            <span className="meta block">
-              Mumbai, India — <LocalTime />
+        <div className="flex items-center justify-between gap-3">
+          {/* Left: Identity pill */}
+          <Link
+            href="/"
+            aria-label="Shrey Chandpa — home"
+            className="liquid-glass pointer-events-auto inline-flex items-center gap-2 rounded-full px-4 py-2 text-bone transition-transform duration-300 hover:scale-[1.02]"
+          >
+            <span className="meta text-xs font-medium md:text-sm">Shrey Chandpa</span>
+            <span className="meta hidden text-xs text-bone/55 lg:inline">
+              · <LocalTime />
             </span>
-          </div>
-          <nav aria-label="Primary" className="hidden md:col-span-4 md:block">
-            <ul className="flex gap-6">
-              {nav.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="meta pointer-events-auto group relative inline-block">
-                    {item.label}
-                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100" />
-                  </Link>
-                </li>
-              ))}
+          </Link>
+
+          {/* Center: Orvante-style segmented pill with sliding active/hover capsule */}
+          <nav
+            aria-label="Primary"
+            className="liquid-glass pointer-events-auto hidden rounded-full p-1 md:block"
+            onPointerLeave={() => setHoveredId(null)}
+          >
+            <ul ref={navListRef} className="relative flex items-center">
+              {pillRect && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 rounded-full bg-bone transition-all duration-300 ease-out-expo"
+                  style={{ left: pillRect.left, width: pillRect.width }}
+                />
+              )}
+              {nav.map((item) => {
+                const isLit = (hoveredId ?? activeId) === item.id
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      ref={(el) => {
+                        linkRefs.current[item.id] = el
+                      }}
+                      onPointerEnter={() => setHoveredId(item.id)}
+                      onFocus={() => setHoveredId(item.id)}
+                      onBlur={() => setHoveredId(null)}
+                      className={`meta relative z-10 block rounded-full px-4 py-1.5 text-xs transition-colors duration-300 md:text-sm ${
+                        isLit ? 'text-ink' : 'text-bone/80 hover:text-bone'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
-          <div className="flex justify-end md:col-span-2">
+
+          {/* Right: Text-roll CTA pill (desktop) + Menu pill (mobile) */}
+          <div className="flex items-center gap-2">
             <a
-              href={`mailto:${contact.email}`}
-              className="meta group pointer-events-auto hidden flex-col items-end md:flex"
+              href={`mailto:${contact.email}?subject=New%20project`}
+              className="btn-roll pointer-events-auto hidden bg-ink py-1.5 pl-4 pr-1.5 text-xs font-medium text-bone shadow-[0_10px_28px_rgba(13,13,15,0.22)] ring-1 ring-bone/15 hover:bg-primary md:inline-flex md:text-sm"
             >
-              <span className="opacity-60">Booking Q1 2027</span>
-              <span className="relative inline-flex items-center gap-1.5">
-                Start a project
-                <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-1">
-                  →
+              <span className="btn-roll__label">
+                <span className="btn-roll__inner">
+                  <span>Start a project</span>
+                  <span aria-hidden="true">Start a project</span>
                 </span>
               </span>
+              <span className="btn-roll__chip size-7 bg-bone text-ink" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </span>
             </a>
+
             <button
               type="button"
-              className="meta pointer-events-auto md:hidden"
+              className="liquid-glass meta pointer-events-auto rounded-full px-4 py-2 text-xs text-bone md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((v) => !v)}
@@ -126,20 +195,28 @@ export function SiteHeader() {
       >
         <nav aria-label="Mobile">
           <ul className="flex flex-col gap-1">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} onClick={() => setOpen(false)} className="display block text-[18vw]">
-                  {item.label}
+            {nav.map((item, i) => (
+              <li key={item.href} className="border-b border-bone/12 py-2">
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="display flex items-baseline justify-between text-[16vw]"
+                >
+                  <span>{item.label}</span>
+                  <span className="meta text-xs text-bone/45">0{i + 1}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="flex flex-col gap-1">
-          <a href={`mailto:${contact.email}`} className="meta">
+        <div className="flex flex-col gap-2">
+          <a href={`mailto:${contact.email}`} className="meta text-bone">
             {contact.email}
           </a>
-          <LocalTime className="meta text-ink-muted" />
+          <div className="flex items-center justify-between text-ink-muted">
+            <span className="meta text-xs">Mumbai, India</span>
+            <LocalTime className="meta text-xs" />
+          </div>
         </div>
       </div>
     </>

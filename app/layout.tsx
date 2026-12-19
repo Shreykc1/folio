@@ -60,8 +60,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SmoothScroll />
         <ScrollThumb />
         <Cursor />
+        <div className="page-grain" aria-hidden="true" />
         <main id="main">{children}</main>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.VERCEL === '1' && <Analytics />}
       </body>
     </html>
   )

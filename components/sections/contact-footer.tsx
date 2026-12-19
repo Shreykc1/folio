@@ -75,12 +75,17 @@ export function ContactFooter() {
   }
 
   return (
-    <footer ref={root} id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-[#F7F7F5] text-ink">
+    <footer
+      ref={root}
+      id="contact"
+      aria-labelledby="contact-title"
+      className="relative z-10 -mt-10 overflow-hidden rounded-t-[2rem] bg-[#F7F7F5] text-ink md:rounded-t-[3rem]"
+    >
       <div data-cta-inner className="relative flex min-h-svh flex-col justify-between gap-10 px-gutter pb-6 pt-20 md:pt-28">
         {/* Top editorial CTA split */}
         <div className="relative z-10 grid items-end gap-10 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="meta mb-4 text-muted-foreground">Say hello</p>
+            <p className="meta mb-4 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">05 / Say hello</p>
             <h2 id="contact-title" className="display text-[clamp(3.4rem,9.5vw,9.5rem)] leading-[0.86]">
               <span className="line-mask"><span data-cta-line className="block">Let&apos;s work</span></span>
               <span className="line-mask"><span data-cta-line className="block text-primary">together</span></span>

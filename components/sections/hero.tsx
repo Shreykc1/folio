@@ -42,7 +42,9 @@ export function Hero() {
   const wordmarkRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
+  const cutoutWrapRef = useRef<HTMLDivElement>(null)
   const cutoutRef = useRef<HTMLImageElement>(null)
+  const textDepthRef = useRef<HTMLDivElement>(null)
   const line1Ref = useRef<HTMLDivElement>(null)
   const line2Ref = useRef<HTMLDivElement>(null)
   const miniBrandRef = useRef<HTMLSpanElement>(null)
@@ -61,6 +63,33 @@ export function Hero() {
     if (!el || !pin || !topBand || !wordmark || !frame || !sheet || !cutout || !line1 || !line2 || !miniBrand) return
 
     if (prefersReducedMotion()) return
+
+    // Subtle pointer depth parallax on fine-pointer desktop (cutout moves with cursor, giant type drifts opposite)
+    let pxRaf = 0
+    let tx = 0
+    let ty = 0
+    let cx = 0
+    let cy = 0
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const tickParallax = () => {
+      cx += (tx - cx) * 0.1
+      cy += (ty - cy) * 0.1
+      if (cutoutWrapRef.current) {
+        cutoutWrapRef.current.style.transform = `translate3d(${(cx * 16).toFixed(2)}px, ${(cy * 7).toFixed(2)}px, 0)`
+      }
+      if (textDepthRef.current) {
+        textDepthRef.current.style.transform = `translate3d(${(cx * -10).toFixed(2)}px, ${(cy * -4).toFixed(2)}px, 0)`
+      }
+      pxRaf = Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(tickParallax) : 0
+    }
+    const onPointerMove = (e: PointerEvent) => {
+      tx = e.clientX / Math.max(window.innerWidth, 1) - 0.5
+      ty = e.clientY / Math.max(window.innerHeight, 1) - 0.5
+      if (!pxRaf) pxRaf = requestAnimationFrame(tickParallax)
+    }
+    if (finePointer) {
+      el.addEventListener('pointermove', onPointerMove, { passive: true })
+    }
 
     let off: (() => void) | undefined
     const ctx = gsap.context(() => {
@@ -153,6 +182,8 @@ export function Hero() {
 
     return () => {
       off?.()
+      if (finePointer) el.removeEventListener('pointermove', onPointerMove)
+      if (pxRaf) cancelAnimationFrame(pxRaf)
       ctx.revert()
     }
   }, [])
@@ -222,38 +253,64 @@ export function Hero() {
               <Link
                 data-hero-fade
                 href="#contact"
-                className="text-xs font-medium transition-opacity hover:opacity-60 md:text-sm"
+                className="btn-roll bg-ink py-1 pl-3.5 pr-1 text-xs font-medium text-bone hover:bg-primary md:text-sm"
               >
-                Contact
+                <span className="btn-roll__label">
+                  <span className="btn-roll__inner">
+                    <span>Contact</span>
+                    <span aria-hidden="true">Contact</span>
+                  </span>
+                </span>
+                <span className="btn-roll__chip size-6 bg-bone text-ink" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </span>
               </Link>
             </div>
 
             {/* Centerpiece: Giant DESIGNER / DEVELOPER text BEHIND Shrey's centered paper-torn cutout */}
-            <div className="relative flex min-h-0 flex-1 flex-col justify-center">
+            <div className="relative flex min-h-0 flex-1 flex-col justify-start pt-8 sm:pt-10 md:justify-center md:pt-0">
               {/* Layer 1 (z-10): Giant display typography passing BEHIND the cutout */}
-              <h1
-                id="hero-title"
-                className="display relative z-10 select-none text-center text-[clamp(3.6rem,15.5vw,18rem)] leading-[0.84] tracking-[-0.04em] text-ink"
-              >
-                <span className="sr-only">Shrey Chandpa - Designer and Developer</span>
-                <div ref={line1Ref} className="will-change-transform">
-                  <Chars word="Designer" />
-                </div>
-                <div ref={line2Ref} className="mt-[0.04em] will-change-transform">
-                  <Chars word="Developer" />
-                </div>
-              </h1>
+              <div ref={textDepthRef} className="relative z-10 will-change-transform">
+                <h1
+                  id="hero-title"
+                  className="display select-none text-center text-[clamp(3.3rem,15.5vw,18rem)] leading-[0.84] tracking-[-0.04em] text-ink"
+                >
+                  <span className="sr-only">Shrey Chandpa - Designer and Developer</span>
+                  <div ref={line1Ref} className="will-change-transform">
+                    <Chars word="Designer" />
+                  </div>
+                  <div ref={line2Ref} className="mt-[0.04em] will-change-transform">
+                    <Chars word="Developer" />
+                  </div>
+                </h1>
+
+                {/* Mobile editorial sub-strip so top half feels composed rather than empty */}
+                <p
+                  data-hero-fade
+                  className="meta mt-4 flex items-center justify-center gap-2 text-xs text-ink/55 md:hidden"
+                >
+                  <span className="size-1.5 rounded-full bg-emerald" aria-hidden="true" />
+                  <span>Mumbai, IND · Booking Q1 2027</span>
+                </p>
+              </div>
 
               {/* Layer 2 (z-20): Shrey's actual paper-torn cutout centered IN FRONT of the text */}
-              <img
-                ref={cutoutRef}
-                src="/stickers/smile.webp"
-                alt="Paper-torn cutout portrait of Shrey Chandpa smiling"
-                width={502}
-                height={640}
-                draggable={false}
-                className="pointer-events-none absolute bottom-0 left-1/2 z-20 h-[76%] max-h-[540px] w-auto -translate-x-1/2 select-none object-contain object-bottom drop-shadow-[0_2px_2px_rgb(13_13_15/0.22)] drop-shadow-[0_24px_34px_rgb(13_13_15/0.28)] will-change-transform md:h-[84%]"
-              />
+              <div
+                ref={cutoutWrapRef}
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[56%] items-end justify-center will-change-transform sm:h-[64%] md:h-[84%]"
+              >
+                <img
+                  ref={cutoutRef}
+                  src="/stickers/smile.webp"
+                  alt="Paper-torn cutout portrait of Shrey Chandpa smiling"
+                  width={502}
+                  height={640}
+                  draggable={false}
+                  className="h-full max-h-[540px] w-auto select-none object-contain object-bottom drop-shadow-[0_2px_2px_rgb(13_13_15/0.22)] drop-shadow-[0_24px_34px_rgb(13_13_15/0.28)] will-change-transform"
+                />
+              </div>
             </div>
 
             {/* Bottom tall Newake marquee featuring Shrey's disciplines & availability */}

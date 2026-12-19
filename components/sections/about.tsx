@@ -74,7 +74,7 @@ const stack = [
   {
     name: 'GSAP',
     icon: (
-      <svg viewBox="0 0 36 24" className="h-5 w-8" fill="#00A83E" aria-hidden="true">
+      <svg viewBox="0 0 36 24" className="h-4 w-7" fill="#00A83E" aria-hidden="true">
         <path d="M5.4 17.6c-2.6 0-4.2-1.8-3.7-4.8l.3-1.6C2.5 8.1 4.8 6.4 7.5 6.4c2.2 0 3.7 1.1 3.7 3h-2c0-.9-.7-1.4-1.8-1.4-1.6 0-2.9 1-3.3 3.2l-.3 1.5c-.4 2 .4 3.2 2 3.2 1.3 0 2.3-.7 2.6-2l.1-.6H6.2l.3-1.6h4.4l-.8 4.2c-.6 1.1-2.2 1.7-4.7 1.7Zm9.8 0c-2 0-3.4-.9-3.4-2.5h1.9c0 .7.7 1 1.7 1 1 0 1.7-.4 1.8-1.1.1-.6-.3-1-1.4-1.3l-.9-.2c-1.7-.4-2.5-1.2-2.2-2.7.3-1.7 1.8-2.7 3.8-2.7 1.9 0 3.2.9 3.1 2.4h-1.9c0-.6-.6-.9-1.4-.9-.9 0-1.5.4-1.6 1-.1.6.3.9 1.3 1.2l1 .2c1.8.4 2.5 1.3 2.2 2.8-.4 1.7-2 2.8-4.1 2.8Zm4.8-.2L24 6.6h2.1l.9 10.8h-2l-.2-2.3h-3.1l-.9 2.3H20Zm2.3-3.9h2.2l-.3-4.1-1.9 4.1Zm6.4 3.9 2-10.8h3.4c1.9 0 3 1 2.6 2.9l-.1.6c-.4 1.9-1.8 2.9-3.8 2.9h-1.6l-.8 4.4h-1.7Zm2.8-6h1.4c1 0 1.7-.5 1.9-1.5v-.4c.2-.9-.2-1.4-1.2-1.4h-1.5l-.6 3.3Z" />
       </svg>
     ),
@@ -170,22 +170,8 @@ export function About() {
         scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
       })
     }, el)
-    const cycleSticker = () => {
-    const el = stickerRef.current
-    if (!el || prefersReducedMotion()) {
-      setStickerIdx((i) => (i + 1) % aboutStickers.length)
-      return
-    }
-    gsap
-      .timeline()
-      .to(el, { scaleX: 1.08, scaleY: 0.88, duration: 0.13, ease: 'power2.in' })
-      .add(() => setStickerIdx((i) => (i + 1) % aboutStickers.length))
-      .to(el, { scaleX: 1, scaleY: 1, duration: 0.85, ease: 'elastic.out(1.08, 0.44)' })
-  }
 
-  const activeSticker = aboutStickers[stickerIdx]
-
-  return () => {
+    return () => {
       ctx.revert()
       g?.removeEventListener('pointermove', light)
     }
@@ -207,10 +193,15 @@ export function About() {
   const activeSticker = aboutStickers[stickerIdx]
 
   return (
-    <section ref={root} id="about" aria-labelledby="about-title" className="relative overflow-hidden bg-primary text-primary-foreground">
-      <div className="px-gutter pb-16 pt-[clamp(5rem,12vw,10rem)]">
+    <section
+      ref={root}
+      id="about"
+      aria-labelledby="about-title"
+      className="relative z-10 -mt-10 overflow-hidden rounded-t-[2rem] bg-primary text-primary-foreground md:rounded-t-[3rem]"
+    >
+      <div className="px-gutter pb-16 pt-[clamp(5.5rem,12vw,10rem)]">
         <div className="grid gap-10 md:grid-cols-12">
-          <p className="meta opacity-70 md:col-span-3">About me</p>
+          <p className="meta text-[11px] uppercase tracking-[0.16em] opacity-70 md:col-span-3">04 / About me</p>
           <h2 id="about-title" className="display-wide text-[clamp(2rem,4.8vw,5rem)] md:col-span-9">
             <span className="line-mask"><span data-about-line className="block">Hello — I&apos;m Shrey.</span></span>
             <span className="line-mask"><span data-about-line className="block">I make the web feel</span></span>
@@ -269,7 +260,7 @@ export function About() {
                   key={s.name}
                   title={s.name}
                   aria-label={s.name}
-                  className="-ml-3 flex size-12 items-center justify-center rounded-full bg-[#F7F7F5] shadow-md ring-2 ring-primary transition-all duration-500 ease-out-expo first:ml-0 group-hover/stack:ml-2 first:group-hover/stack:ml-0 hover:z-10 hover:-translate-y-1 hover:scale-110"
+                  className="-ml-2 flex size-12 items-center justify-center rounded-full bg-[#F7F7F5] shadow-md ring-2 ring-primary transition-all duration-500 ease-out-expo first:ml-0 group-hover/stack:ml-2.5 first:group-hover/stack:ml-0 hover:z-10 hover:-translate-y-1 hover:scale-110"
                 >
                   {s.icon}
                   <span className="sr-only">{s.name}</span>
@@ -283,10 +274,23 @@ export function About() {
             <p className="display-wide relative z-[3] text-3xl">30 Aug 2004</p>
           </article>
 
-          <article className="tile flex flex-col justify-between bg-primary-foreground/10 p-6 sm:col-span-2 lg:col-span-1">
+          <a
+            href="https://restaverse.com"
+            target="_blank"
+            rel="noreferrer"
+            className="tile group flex flex-col justify-between bg-primary-foreground/10 p-6 transition-colors duration-500 hover:bg-primary-foreground/20 sm:col-span-2 lg:col-span-1"
+          >
             <p className="meta relative z-[3] opacity-70">Currently works with</p>
-            <a href="https://restaverse.com" target="_blank" rel="noreferrer" className="display-wide relative z-[3] text-3xl text-balance">Restaverse</a>
-          </article>
+            <span className="display-wide relative z-[3] flex items-end justify-between gap-2 text-3xl text-balance">
+              <span>Restaverse</span>
+              <span
+                aria-hidden="true"
+                className="text-xl transition-transform duration-500 ease-out-expo group-hover:translate-x-1 group-hover:-translate-y-1"
+              >
+                ↗
+              </span>
+            </span>
+          </a>
 
           <a
             href={contact.resume}

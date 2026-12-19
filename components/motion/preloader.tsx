@@ -22,7 +22,7 @@ export function Preloader() {
     const wm = wordmark.current
     if (!el || !wm) return
 
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || window.location.hash) {
       setGone(true)
       finish()
       return
@@ -57,7 +57,7 @@ export function Preloader() {
       tl.fromTo(
         '[data-pl-meta]',
         { yPercent: 100, autoAlpha: 0 },
-        { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05 },
+        { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'expo.out', stagger: 0.04 },
         0,
       )
 
@@ -66,44 +66,44 @@ export function Preloader() {
         counter,
         {
           v: 100,
-          duration: 1.55,
+          duration: 1.0,
           ease: 'power2.inOut',
           onUpdate: () => {
             if (count.current) count.current.textContent = `${Math.round(counter.v)}%`
           },
         },
-        0.05,
+        0.04,
       )
 
       tl.to(
         strips,
         {
           yPercent: 0,
-          duration: 1.35,
+          duration: 0.92,
           ease: 'expo.inOut',
-          stagger: { each: 0.045, from: 'start' },
+          stagger: { each: 0.032, from: 'start' },
         },
-        0.1,
+        0.06,
       )
 
       // 3. Hold briefly at 100%, then lift top meta out
       tl.to(
         '[data-pl-meta]',
-        { yPercent: -120, autoAlpha: 0, duration: 0.45, ease: 'expo.in', stagger: 0.03 },
-        '+=0.15',
+        { yPercent: -120, autoAlpha: 0, duration: 0.35, ease: 'expo.in', stagger: 0.025 },
+        '+=0.08',
       )
 
       // 4. Fire introDone so Hero's white sheet rises synchronously as wordmark glides to top black band
-      tl.add(finish, '<+=0.12')
+      tl.add(finish, '<+=0.08')
 
       // 5. Glide SHREY CHANDPA cleanly from center to the exact top black band
-      tl.to(wm, { y: 0, duration: 1.0, ease: 'expo.inOut' }, '<')
+      tl.to(wm, { y: 0, duration: 0.85, ease: 'expo.inOut' }, '<')
 
       // 6. Reveal the rising white hero sheet beneath by lifting the lower black curtain
-      tl.to('[data-pl-curtain]', { yPercent: 100, duration: 1.0, ease: 'expo.inOut' }, '<')
+      tl.to('[data-pl-curtain]', { yPercent: 100, duration: 0.85, ease: 'expo.inOut' }, '<')
 
       // 7. Quick invisible dissolve once parked identically over Hero's top black band
-      tl.to(el, { autoAlpha: 0, duration: 0.18, ease: 'none' }, '>-0.04')
+      tl.to(el, { autoAlpha: 0, duration: 0.14, ease: 'none' }, '>-0.03')
     }, el)
 
     return () => {
