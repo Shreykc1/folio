@@ -11,22 +11,22 @@ gsap.registerPlugin(ScrollTrigger)
 
 const LETTERS = 'SHREY CHANDPA'.split('')
 const marqueeItems = [
-  'Freelance Designer & Creative Developer',
-  'Independent Since 2022',
+  'Designer & Creative Developer',
+  'Mobile Apps',
   'Next.js · Three.js · GSAP',
   'Web Development',
   'UI/UX Design',
   'Branding & Creative Coding',
   'Mumbai, India',
-  'Booking Q1 2027',
+  'Dashboards',
 ]
 
 function Chars({ word, className }: { word: string; className?: string }) {
   return (
     <span className={`line-mask ${className ?? ''}`} aria-hidden="true">
-      <span className="flex justify-center tracking-[-0.04em]">
+      <span className="flex justify-center tracking-[-0.02em]">
         {word.split('').map((c, i) => (
-          <span key={i} data-char className="inline-block will-change-transform">
+          <span key={i} data-char className="inline-block will-change-transform ">
             {c}
           </span>
         ))}
@@ -192,19 +192,22 @@ export function Hero() {
               <div data-hero-fade className="flex items-center">
                 <span
                   ref={miniBrandRef}
-                  className="display inline-block w-0 overflow-hidden whitespace-nowrap text-sm tracking-[-0.02em] opacity-0 md:text-base"
+                  className="display inline-block w-0 overflow-hidden whitespace-nowrap py-0.5 pr-1 text-sm leading-normal tracking-[-0.02em] opacity-0 md:text-base"
                 >
                   SHREY CHANDPA
                 </span>
-                <nav aria-label="Hero navigation" className="flex items-center gap-1 text-xs font-medium md:text-sm">
-                  <Link href="#work" className="transition-opacity hover:opacity-60">
-                    Work,
+                <nav aria-label="Hero navigation" className="flex items-center gap-4 text-xs font-medium md:gap-6 md:text-sm">
+                  <Link href="#work" className="group relative inline-block">
+                    Work
+                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100" />
                   </Link>
-                  <Link href="#services" className="transition-opacity hover:opacity-60">
-                    Services,
+                  <Link href="#services" className="group relative inline-block">
+                    Services
+                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100" />
                   </Link>
-                  <Link href="#about" className="transition-opacity hover:opacity-60">
+                  <Link href="#about" className="group relative inline-block">
                     About
+                    <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-out-expo group-hover:origin-left group-hover:scale-x-100" />
                   </Link>
                 </nav>
               </div>
@@ -232,7 +235,7 @@ export function Hero() {
                 id="hero-title"
                 className="display relative z-10 select-none text-center text-[clamp(3.6rem,15.5vw,18rem)] leading-[0.84] tracking-[-0.04em] text-ink"
               >
-                <span className="sr-only">Shrey Chandpa — Designer and Developer</span>
+                <span className="sr-only">Shrey Chandpa - Designer and Developer</span>
                 <div ref={line1Ref} className="will-change-transform">
                   <Chars word="Designer" />
                 </div>

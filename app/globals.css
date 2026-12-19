@@ -91,6 +91,11 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   body {
@@ -157,6 +162,13 @@ html.gl-ready [data-gl] img {
   opacity: 0;
 }
 
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
 .marquee-track {
   animation: marquee 32s linear infinite;
 }
@@ -164,6 +176,16 @@ html.gl-ready [data-gl] img {
 @keyframes marquee {
   to {
     transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes eqBar {
+  0%,
+  100% {
+    height: 30%;
+  }
+  50% {
+    height: 100%;
   }
 }
 

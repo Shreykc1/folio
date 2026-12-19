@@ -1,0 +1,192 @@
+export type AlbumTrack = {
+  id: string
+  src: string
+  title: string
+  artist: string
+  album: string
+  videoId: string
+}
+
+/**
+ * Add more album covers to /public/images and append an entry here.
+ * The footer sticker crate automatically scales, assigns torn-paper edges,
+ * and wires YouTube Music playback for every item.
+ */
+export const albums: AlbumTrack[] = [
+  {
+    id: 'asap',
+    src: '/images/asap.jpg',
+    title: 'Peso',
+    artist: 'A$AP Rocky',
+    album: 'LIVE.LOVE.A$AP',
+    videoId: 'kxWNNHCrcFg',
+  },
+  {
+    id: 'drake-more-life',
+    src: '/images/drake.jpg',
+    title: 'Passionfruit',
+    artist: 'Drake',
+    album: 'More Life',
+    videoId: 'COz9lDCFHjw',
+  },
+  {
+    id: 'drake-take-care',
+    src: '/images/drake2.jpg',
+    title: 'Marvins Room',
+    artist: 'Drake',
+    album: 'Take Care',
+    videoId: 'JDb3ZZD4bA0',
+  },
+  {
+    id: 'hob',
+    src: '/images/houseofballoons.jpg',
+    title: 'House Of Balloons / Glass Table Girls',
+    artist: 'The Weeknd',
+    album: 'House of Balloons',
+    videoId: '8ex38L8xtNI',
+  },
+  {
+    id: 'lana',
+    src: '/images/lana.jpg',
+    title: 'West Coast',
+    artist: 'Lana Del Rey',
+    album: 'Ultraviolence',
+    videoId: 'o3SqUUoJjW8',
+  },
+  {
+    id: 'loversrock',
+    src: '/images/loversrock.jpg',
+    title: 'Lovers Rock',
+    artist: 'TV Girl',
+    album: 'French Exit',
+    videoId: 'acfYQmCBsz8',
+  },
+  {
+    id: 'trilogy',
+    src: '/images/trilog.jpg',
+    title: 'Wicked Games',
+    artist: 'The Weeknd',
+    album: 'Trilogy',
+    videoId: 'O1OTWCd40bc',
+  },
+  {
+    id: 'kaisa-mai',
+    src: '/images/kaisa%20mai.jpg',
+    title: 'Kaisa Mai',
+    artist: 'Arpit Bala',
+    album: 'Kaisa Mai',
+    videoId: 'jePkf4AF-Cw',
+  },
+  {
+    id: 'ek-tera-pyar',
+    src: '/images/ekterapyaar.jpg',
+    title: 'Ek Tera Pyar',
+    artist: 'Bohemia',
+    album: 'Da Rap Star',
+    videoId: '135MfHYxSjo',
+  },
+  {
+    id: 'tera-yaar-bolda',
+    src: '/images/terayaarbolda.jpg',
+    title: 'Tera Yaar Bolda',
+    artist: 'Surjit Bindrakhia',
+    album: 'Phulkari',
+    videoId: 'EL9L9DJKEWs',
+  },
+  {
+    id: 'aja-mahi',
+    src: '/images/ajamaahi.jpg',
+    title: 'Aja Mahi',
+    artist: 'RDB & Manak-E',
+    album: 'Darr',
+    videoId: '959duaqQiyk',
+  },
+  {
+    id: 'kangna',
+    src: '/images/kangna.jpg',
+    title: 'Kangna',
+    artist: 'Dr Zeus & Rouge',
+    album: 'Unda Da Influence',
+    videoId: 'xJBXykszan0',
+  },
+  {
+    id: 'noormahal',
+    src: '/images/noormahal.jpg',
+    title: 'Noormahal',
+    artist: 'Chani Nattan & Inderpal Moga',
+    album: 'Takeover',
+    videoId: 'S83uQdGqBSY',
+  },
+  {
+    id: 'khayaal',
+    src: '/images/khayaal.jpg',
+    title: 'Khayaal',
+    artist: 'Talwiinder & NDS',
+    album: 'Khayaal',
+    videoId: 'MlpG_JAcB2o',
+  },
+  {
+    id: 'the-way-you-look',
+    src: '/images/thewayyoulook.jpg',
+    title: 'The Way You Look',
+    artist: 'Noor Chahal & Talwiinder',
+    album: 'The Way You Look',
+    videoId: 'CUj6SUkpMgE',
+  },
+  {
+    id: 'poh-di-raat',
+    src: '/images/pohdiraat.jpg',
+    title: 'Poh Di Raat',
+    artist: 'Diljit Dosanjh',
+    album: 'Back to Basics',
+    videoId: 'ODH_e0rOuyQ',
+  },
+  {
+    id: 'soch',
+    src: '/images/soch.jpg',
+    title: 'Soch',
+    artist: 'Intense & Karan Aujla',
+    album: '124',
+    videoId: 'v_LJcmPYGoM',
+  },
+  {
+    id: 'stronger',
+    src: '/images/stronger.jpg',
+    title: 'Stronger',
+    artist: 'Kanye West',
+    album: 'Graduation',
+    videoId: 'PsO6ZnUZI0g',
+  },
+  {
+    id: 'adaptation',
+    src: '/images/adaptation.jpg',
+    title: 'Adaptation',
+    artist: 'The Weeknd',
+    album: 'Kiss Land',
+    videoId: 'RaOh1W_kB9g',
+  },
+  {
+    id: 'i-was-never-there',
+    src: '/images/iwasneverthere.jpg',
+    title: 'I Was Never There',
+    artist: 'The Weeknd',
+    album: 'My Dear Melancholy,',
+    videoId: 'cJVpXPSXGtk',
+  },
+  {
+    id: 'les',
+    src: '/images/les.jpg',
+    title: 'Les',
+    artist: 'Childish Gambino',
+    album: 'Camp',
+    videoId: 'L8gGHqPBuZM',
+  },
+  {
+    id: 'humble',
+    src: '/images/humble.jpg',
+    title: 'HUMBLE.',
+    artist: 'Kendrick Lamar',
+    album: 'DAMN.',
+    videoId: 'H4RELGc9su8',
+  },
+]

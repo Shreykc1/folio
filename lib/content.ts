@@ -157,7 +157,6 @@ export const contact = {
     { name: 'Instagram', href: 'https://www.instagram.com/neezdutz/' },
     { name: 'LinkedIn', href: 'https://www.linkedin.com/in/shreychandpa/' },
     { name: 'GitHub', href: 'https://www.github.com/shreykc1' },
-    { name: 'Bento', href: 'https://bento.me/shreykc' },
   ],
   resume: '/pdf/resume.pdf',
 }

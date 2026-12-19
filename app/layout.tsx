@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { SmoothScroll } from '@/components/motion/smooth-scroll'
+import { ScrollThumb } from '@/components/motion/scroll-thumb'
 import { Preloader } from '@/components/motion/preloader'
 import { Cursor } from '@/components/motion/cursor'
 import { SiteHeader } from '@/components/site-header'
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
     template: '%s — Shrey Chandpa',
   },
   description:
-    'Freelance designer and creative developer from Mumbai, India. Websites that tell a story through images, colour and type — web development, UI/UX, branding and consulting.',
+    'A designer and creative developer from Mumbai, India. Websites that tell a story through images, colour and type — web development, UI/UX, branding and consulting.',
   keywords: ['Shrey Chandpa', 'creative developer', 'web designer Mumbai', 'Next.js', 'WebGL', 'portfolio'],
   authors: [{ name: 'Shrey Chandpa' }],
   openGraph: {
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Preloader />
         <SiteHeader />
         <SmoothScroll />
+        <ScrollThumb />
         <Cursor />
         <main id="main">{children}</main>
         {process.env.NODE_ENV === 'production' && <Analytics />}
